@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Lista de Tarefas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e2e2e2;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .caixa {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 70%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    .add { background: #ff0000; color: rgb(0, 0, 0); }
+    .edit { background: #2196F3; color: rgb(0, 0, 0); }
+    .delete { background: #f44336; color: rgb(0, 0, 0); }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+    }
+
+    li {
+      background: #ffffff;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .msg {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="caixa">
+    <h2>Minha Lista de Tarefas</h2>
+    <input type="text" id="itemInput" placeholder="Digite uma tarefa">
+    <button class="add" onclick="adicionar()">Adicionar</button>
+    <p class="msg" id="mensagem"></p>
+    <ul id="lista"></ul>
+  </div>
+
+  <script>
+    let itens = [];
+
+    function carregar() {
+      const dados = localStorage.getItem("itens");
+      if (dados) {
+        itens = JSON.parse(dados);
+        mostrarLista();
+      }
+    }
+
+    function salvar() {
+      localStorage.setItem("itens", JSON.stringify(itens));
+    }
+
+    function mostrarMensagem(txt, cor = "green") {
+      const msg = document.getElementById("mensagem");
+      msg.textContent = txt;
+      msg.style.color = cor;
+      setTimeout(() => msg.textContent = "", 2000);
+    }
+
+    function adicionar() {
+      const input = document.getElementById("itemInput");
+      const valor = input.value.trim();
+
+      if (!valor) {
+        mostrarMensagem(" Campo vazio!", "red");
+        return;
+      }
+
+      if (itens.includes(valor)) {
+        mostrarMensagem(" Item já existe!", "red");
+        return;
+      }
+
+      itens.push(valor);
+      salvar();
+      mostrarLista();
+      input.value = "";
+      mostrarMensagem(" Adicionado!");
+    }
+
+    function mostrarLista() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      itens.forEach((item, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${item}
+          <div>
+            <button class="edit" onclick="editar(${i})">Editar</button>
+            <button class="delete" onclick="remover(${i})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    function remover(i) {
+      itens.splice(i, 1);
+      salvar();
+      mostrarLista();
+      mostrarMensagem(" Removido!");
+    }
+
+    function editar(i) {
+      const novo = prompt("Editar item:", itens[i]);
+      if (novo && novo.trim() !== "") {
+        itens[i] = novo.trim();
+        salvar();
+        mostrarLista();
+        mostrarMensagem(" Editado!");
+      }
+    }
+
+    carregar();
+  </script>
+</body>
+</html>
